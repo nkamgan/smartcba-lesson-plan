@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>CBA Lesson Plan Generator – Cameroon Secondary Schools</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --ink: #111;
+      --muted: #5b5b5b;
+      --accent: #0d6efd;
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --border: #e5e7eb;
+      --ok: #128a43;
+      --warn: #b45309;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, "Noto Sans", "Liberation Sans", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.4;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    h1 { font-size: 1.4rem; margin: 0; }
+    h2 { font-size: 1.1rem; margin: 1.25rem 0 0.75rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 16px 0;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 10px;
+    }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid-6 { grid-template-columns: repeat(6, 1fr); }
+    .col-2 { grid-column: span(2); }
+    .col-3 { grid-column: span(3); }
+    .col-4 { grid-column: span(4); }
+    .col-6 { grid-column: span(6); }
+    label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 6px;
+    }
+    input[type="text"],
+    input[type="date"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      font-size: 0.95rem;
+    }
+    textarea { min-height: 70px; resize: vertical; }
+    .hint { font-size: 0.85rem; color: var(--muted); }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    button, .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.success {
+      background: var(--ok);
+      color: #fff;
+      border-color: var(--ok);
+    }
+    button.warn {
+      background: var(--warn);
+      color: #fff;
+      border-color: var(--warn);
+    }
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      background: #fff;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      vertical-align: top;
+      font-size: 0.95rem;
+    }
+    th {
+      background: #f3f4f6;
+      text-align: left;
+      font-weight: 700;
+    }
+    .stage-title {
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .muted { color: var(--muted); }
+    .tag {
+      display: inline-block;
+      background: #eef2ff;
+      color: #3730a3;
+      border: 1px solid #c7d2fe;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      margin-right: 6px;
+    }
+    .flex { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .right { margin-left: auto; }
+    .score { font-weight: 700; color: var(--ok); }
+    .error { color: #b91c1c; }
+    .ok { color: var(--ok); }
+    .kb { white-space: pre-wrap; }
+    /* Print styles */
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff; }
+      .print-sheet { width: 210mm; margin: 0; }
+      .print-area {
+        page-break-inside: avoid;
+      }
+      .page-break { page-break-before: always; }
+      .card { border: none; box-shadow: none; padding: 0; }
+    }
+    .print-sheet {
+      width: 980px;
+      margin: 0 auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .topline {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .title {
+      font-size: 1.25rem;
+      font-weight: 800;
+    }
+    .subtitle { font-size: 0.95rem; color: var(--muted); }
+    .section-title {
+      font-weight: 800; margin: 20px 0 8px; font-size: 1rem;
+    }
+    .small { font-size: 0.85rem; }
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #ecfeff;
+      color: #0e7490;
+      border: 1px solid #a5f3fc;
+      font-size: 0.75rem;
+      margin-right: 6px;
+    }
+    .inline-list { display: inline; padding: 0; margin: 0; list-style: none; }
+    .inline-list li { display: inline; margin-right: 10px; }
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+    .soft { background: #fafafa; border: 1px dashed var(--border); padding: 10px; border-radius: 8px; }
+    .align-right { text-align: right; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container flex">
+      <h1>CBA Lesson Plan Generator – Cameroon Secondary Schools</h1>
+      <div class="right no-print btn-row">
+        <button class="primary" id="btnGenerate">Generate plan</button>
+        <button id="btnPrint">Print / Save as PDF</button>
+        <button id="btnDownloadDoc">Download .doc</button>
+        <button id="btnDownloadHtml">Download .html</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h2>Lesson details</h2>
+      <div class="grid grid-6">
+        <div class="col-3">
+          <label>Teacher name</label>
+          <input type="text" id="teacherName" placeholder="e.g., Mme. N. Atangana" />
+        </div>
+        <div class="col-3">
+          <label>School name</label>
+          <input type="text" id="schoolName" placeholder="e.g., GBHS Mvog-Ada" />
+        </div>
+        <div>
+          <label>Subject</label>
+          <input type="text" id="subject" placeholder="e.g., Mathematics" />
+        </div>
+        <div>
+          <label>Class</label>
+          <input type="text" id="className" placeholder="e.g., Form 4 / 3ème" />
+        </div>
+        <div>
+          <label>Duration (minutes)</label>
+          <input type="number" id="duration" min="10" step="5" placeholder="e.g., 50" />
+        </div>
+        <div>
+          <label>Date</label>
+          <input type="date" id="date" />
+        </div>
+        <div class="col-3">
+          <label>Module name</label>
+          <input type="text" id="moduleName" placeholder="e.g., Algebraic expressions" />
+        </div>
+        <div class="col-3">
+          <label>Topic name</label>
+          <input type="text" id="topicName" placeholder="e.g., Expansion and Factorization" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Lesson plan table (CBA format)</h2>
+      <p class="hint">Fill each stage. Ensure total stage time equals the lesson duration.</p>
+      <div class="soft"><span class="pill">Columns:</span> Stages, Content, Objective, Teacher activity, Student activity, Material, Evaluation, Time</div>
+      <div class="divider"></div>
+      <div class="grid grid-3">
+        <div><span class="tag">Stage</span></div>
+        <div class="col-2"><span class="tag">Details</span></div>
+      </div>
+
+      <div class="grid grid-6">
+        <div class="col-6"><strong class="stage-title">Introduction</strong></div>
+        <div class="col-3">
+          <label>Content</label>
+          <textarea id="introContent" placeholder="Set context; recall prior knowledge; hook."></textarea>
+        </div>
+        <div class="col-3">
+          <label>Objective</label>
+          <textarea id="introObjective" placeholder="By the end of the stage, learners will..."></textarea>
+        </div>
+        <div class="col-2">
+          <label>Teacher activity</label>
+          <textarea id="introTeacher" placeholder="Elicit; pose problem; connect to real-life."></textarea>
+        </div>
+        <div class="col-2">
+          <label>Student activity</label>
+          <textarea id="introStudent" placeholder="Think-pair-share; brainstorm; predict."></textarea>
+        </div>
+        <div>
+          <label>Material</label>
+          <textarea id="introMaterial" placeholder="Board, projector, worksheet..."></textarea>
+        </div>
+        <div>
+          <label>Evaluation</label>
+          <textarea id="introEval" placeholder="Diagnostic prompts; quick checks."></textarea>
+        </div>
+        <div>
+          <label>Time (min)</label>
+          <input type="number" id="introTime" min="1" step="1" placeholder="e.g., 10" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="grid grid-6">
+        <div class="col-6"><strong class="stage-title">Presentation</strong></div>
+        <div class="col-3">
+          <label>Content</label>
+          <textarea id="presContent" placeholder="Core concepts; worked examples; modeling."></textarea>
+        </div>
+        <div class="col-3">
+          <label>Objective</label>
+          <textarea id="presObjective" placeholder="Competence development & criteria for success."></textarea>
+        </div>
+        <div class="col-2">
+          <label>Teacher activity</label>
+          <textarea id="presTeacher" placeholder="Model; guide; question for understanding."></textarea>
+        </div>
+        <div class="col-2">
+          <label>Student activity</label>
+          <textarea id="presStudent" placeholder="Guided practice; problem-solving; collaboration."></textarea>
+        </div>
+        <div>
+          <label>Material</label>
+          <textarea id="presMaterial" placeholder="Textbook, manipulatives, lab kit..."></textarea>
+        </div>
+        <div>
+          <label>Evaluation</label>
+          <textarea id="presEval" placeholder="Formative checks; exit tickets criteria."></textarea>
+        </div>
+        <div>
+          <label>Time (min)</label>
+          <input type="number" id="presTime" min="1" step="1" placeholder="e.g., 30" />
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="grid grid-6">
+        <div class="col-6"><strong class="stage-title">Conclusion</strong></div>
+        <div class="col-3">
+          <label>Content</label>
+          <textarea id="concContent" placeholder="Synthesis; key takeaways; assignment."></textarea>
+        </div>
+        <div class="col-3">
+          <label>Objective</label>
+          <textarea id="concObjective" placeholder="Consolidate competence; reflect."></textarea>
+        </div>
+        <div class="col-2">
+          <label>Teacher activity</label>
+          <textarea id="concTeacher" placeholder="Summarize; connect to next lesson."></textarea>
+        </div>
+        <div class="col-2">
+          <label>Student activity</label>
+          <textarea id="concStudent" placeholder="Reflect; self-assess; share."></textarea>
+        </div>
+        <div>
+          <label>Material</label>
+          <textarea id="concMaterial" placeholder="Notebook, projector, rubric..."></textarea>
+        </div>
+        <div>
+          <label>Evaluation</label>
+          <textarea id="concEval" placeholder="Exit slip; 3-2-1; self-evaluation."></textarea>
+        </div>
+        <div>
+          <label>Time (min)</label>
+          <input type="number" id="concTime" min="1" step="1" placeholder="e.g., 10" />
+        </div>
+      </div>
+
+      <p class="hint" id="timeStatus"></p>
+    </div>
+
+    <div class="card">
+      <h2>Interactive CBA exercises</h2>
+      <p class="hint">These are task-oriented activities aligned to competence development. Edit prompts as needed.</p>
+      <div id="exercises">
+        <div class="soft" data-ex="1">
+          <strong>Exercise 1: Bridge from prior knowledge</strong>
+          <p class="small">Think–Pair–Share: Write two things you already know about the topic and one question you have.</p>
+          <textarea placeholder="Learner notes..."></textarea>
+        </div>
+        <div class="soft" data-ex="2">
+          <strong>Exercise 2: Performance task</strong>
+          <p class="small">Complete the task aligned to real-life context. Example (Math): Given a market price list, compute total cost and change for a customer scenario.</p>
+          <label class="small">Learner response</label>
+          <textarea placeholder="Show working / justify choices..."></textarea>
+          <div class="small muted">Criteria (check when met):</div>
+          <div class="flex small">
+            <label><input type="checkbox" /> Accuracy</label>
+            <label><input type="checkbox" /> Method shown</label>
+            <label><input type="checkbox" /> Communication</label>
+          </div>
+        </div>
+        <div class="soft" data-ex="3">
+          <strong>Exercise 3: Quick competency check (MCQ)</strong>
+          <p class="small">Choose the best answer.</p>
+          <div>
+            <div><label><input type="radio" name="ex3" value="A" /> Option A</label></div>
+            <div><label><input type="radio" name="ex3" value="B" /> Option B</label></div>
+            <div><label><input type="radio" name="ex3" value="C" /> Option C (Correct)</label></div>
+            <div><label><input type="radio" name="ex3" value="D" /> Option D</label></div>
+          </div>
+          <button class="btn small" type="button" onclick="checkEx3()">Check</button>
+          <span id="ex3Feedback" class="small"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Quiz (4–5 questions)</h2>
+      <p class="hint">Add multiple-choice questions. Mark the correct option. You can include between 4 and 5 questions.</p>
+      <div id="quizBuilder"></div>
+      <div class="btn-row no-print" style="margin-top:10px;">
+        <button id="btnAddQ">Add question</button>
+        <button id="btnGrade" class="success">Grade quiz</button>
+        <span id="quizScore" class="score"></span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Structural question (short answer)</h2>
+      <p class="hint">A short constructed-response question to check understanding of the lesson structure or key concept.</p>
+      <div class="grid grid-2">
+        <div>
+          <label>Prompt</label>
+          <textarea id="structPrompt" placeholder="e.g., Explain in 2–3 sentences how you would apply today’s concept to a real-life situation."></textarea>
+        </div>
+        <div>
+          <label>Answer keywords (comma-separated)</label>
+          <input id="structKeys" type="text" placeholder="plan, apply, justify" />
+          <div class="hint">Used to give quick feedback.</div>
+        </div>
+        <div class="col-2">
+          <label>Learner response</label>
+          <textarea id="structAnswer" placeholder="Write your response here..."></textarea>
+        </div>
+      </div>
+      <div class="btn-row no-print" style="margin-top:10px;">
+        <button id="btnCheckStruct">Check structural answer</button>
+        <span id="structFeedback" class="small"></span>
+      </div>
+    </div>
+
+    <div class="card print-sheet">
+      <div id="printArea" class="print-area">
+        <div class="topline">
+          <div>
+            <div class="title">CBA Lesson Plan</div>
+            <div class="subtitle" id="subtitleInfo">Fill details and click “Generate plan”.</div>
+          </div>
+          <div class="align-right">
+            <div class="pill" id="subjectPill">Subject</div>
+            <div class="pill" id="classPill">Class</div>
+            <div class="pill" id="datePill">Date</div>
+            <div class="pill" id="durationPill">Duration</div>
+          </div>
+        </div>
+
+        <div id="planMeta" class="small muted"></div>
+
+        <div class="section-title">Lesson plan table</div>
+        <table id="planTable">
+          <thead>
+            <tr>
+              <th>Stages</th>
+              <th>Content</th>
+              <th>Objective</th>
+              <th>Teacher activity</th>
+              <th>Student activity</th>
+              <th>Material</th>
+              <th>Evaluation</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Introduction</strong></td>
+              <td id="tIntroContent"></td>
+              <td id="tIntroObjective"></td>
+              <td id="tIntroTeacher"></td>
+              <td id="tIntroStudent"></td>
+              <td id="tIntroMaterial"></td>
+              <td id="tIntroEval"></td>
+              <td id="tIntroTime"></td>
+            </tr>
+            <tr>
+              <td><strong>Presentation</strong></td>
+              <td id="tPresContent"></td>
+              <td id="tPresObjective"></td>
+              <td id="tPresTeacher"></td>
+              <td id="tPresStudent"></td>
+              <td id="tPresMaterial"></td>
+              <td id="tPresEval"></td>
+              <td id="tPresTime"></td>
+            </tr>
+            <tr>
+              <td><strong>Conclusion</strong></td>
+              <td id="tConcContent"></td>
+              <td id="tConcObjective"></td>
+              <td id="tConcTeacher"></td>
+              <td id="tConcStudent"></td>
+              <td id="tConcMaterial"></td>
+              <td id="tConcEval"></td>
+              <td id="tConcTime"></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="section-title">Interactive CBA exercises</div>
+        <ol id="printExercises" class="kb"></ol>
+
+        <div class="section-title">Quiz</div>
+        <ol id="printQuiz" class="kb"></ol>
+
+        <div class="section-title">Structural question</div>
+        <div id="printStruct" class="kb"></div>
+      </div>
+    </div>
+
+    <div class="no-print card">
+      <div class="btn-row">
+        <button class="primary" id="btnGenerateBottom">Generate plan</button>
+        <button id="btnPrintBottom">Print / Save as PDF</button>
+        <button id="btnDownloadDocBottom">Download .doc</button>
+        <button id="btnDownloadHtmlBottom">Download .html</button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // Utility: escape HTML for safe printing
+    const esc = (s) => (s ?? "").toString()
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+
+    // Time validation
+    const duration = document.getElementById('duration');
+    const timeStatus = document.getElementById('timeStatus');
+    const timeInputs = ['introTime','presTime','concTime'].map(id => document.getElementById(id));
+    function updateTimeStatus() {
+      const total = timeInputs.reduce((acc,el)=>acc + (parseInt(el.value||0)),0);
+      const d = parseInt(duration.value||0);
+      if (!d || total === 0) {
+        timeStatus.textContent = "";
+        return;
+      }
+      const diff = d - total;
+      if (diff === 0) {
+        timeStatus.innerHTML = "Time check: <span class='ok'>Total stage time matches lesson duration.</span>";
+      } else if (diff > 0) {
+        timeStatus.innerHTML = "Time check: <span class='warn'>You have " + diff + " minute(s) remaining.</span>";
+      } else {
+        timeStatus.innerHTML = "Time check: <span class='error'>You exceed duration by " + Math.abs(diff) + " minute(s).</span>";
+      }
+    }
+    [duration, ...timeInputs].forEach(el => el.addEventListener('input', updateTimeStatus));
+
+    // Exercise quick check
+    function checkEx3() {
+      const chosen = document.querySelector('input[name="ex3"]:checked');
+      const fb = document.getElementById('ex3Feedback');
+      if (!chosen) { fb.textContent = "Please select an option."; fb.className="small error"; return; }
+      if (chosen.value === "C") { fb.textContent = "Correct. Well reasoned!"; fb.className="small ok"; }
+      else { fb.textContent = "Not quite. Revisit the key idea and try again."; fb.className="small error"; }
+    }
+    window.checkEx3 = checkEx3;
+
+    // Quiz builder
+    const quizBuilder = document.getElementById('quizBuilder');
+    const quizScore = document.getElementById('quizScore');
+    let qCount = 0;
+    function makeQuestion(q = {}) {
+      if (qCount >= 5) return;
+      qCount++;
+      const idx = qCount;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'soft';
+      wrapper.dataset.qid = idx;
+      wrapper.innerHTML = `
+        <div class="flex">
+          <strong>Question ${idx}</strong>
+          <button type="button" class="btn small right" onclick="removeQ(${idx})">Remove</button>
+        </div>
+        <label class="small">Question text</label>
+        <textarea class="q-text" placeholder="Enter your question...">${esc(q.text||"")}</textarea>
+        <div class="grid grid-2">
+          <div>
+            <label class="small">Option A</label>
+            <input class="q-opt" data-letter="A" type="text" value="${esc(q.A||"")}" />
+          </div>
+          <div>
+            <label class="small">Option B</label>
+            <input class="q-opt" data-letter="B" type="text" value="${esc(q.B||"")}" />
+          </div>
+          <div>
+            <label class="small">Option C</label>
+            <input class="q-opt" data-letter="C" type="text" value="${esc(q.C||"")}" />
+          </div>
+          <div>
+            <label class="small">Option D</label>
+            <input class="q-opt" data-letter="D" type="text" value="${esc(q.D||"")}" />
+          </div>
+        </div>
+        <div class="flex small">
+          <label>Correct option:</label>
+          <select class="q-correct">
+            <option value="A"${q.correct==="A"?" selected":""}>A</option>
+            <option value="B"${q.correct==="B"?" selected":""}>B</option>
+            <option value="C"${q.correct==="C"?" selected":""}>C</option>
+            <option value="D"${q.correct==="D"?" selected":""}>D</option>
+          </select>
+        </div>
+      `;
+      quizBuilder.appendChild(wrapper);
+    }
+    function removeQ(id) {
+      const el = quizBuilder.querySelector(`[data-qid="${id}"]`);
+      if (el) el.remove();
+      // Recalculate count
+      qCount = quizBuilder.querySelectorAll('[data-qid]').length;
+      // Re-number displayed labels
+      Array.from(quizBuilder.querySelectorAll('[data-qid]')).forEach((el, i) => {
+        el.querySelector('strong').textContent = `Question ${i+1}`;
+      });
+    }
+    window.removeQ = removeQ;
+
+    function defaultQuestions() {
+      // Only prefill if empty
+      if (quizBuilder.querySelectorAll('[data-qid]').length) return;
+      makeQuestion({
+        text: "Which stage activates prior knowledge in the CBA lesson?",
+        A: "Presentation", B: "Introduction", C: "Conclusion", D: "Assessment",
+        correct: "B"
+      });
+      makeQuestion({
+        text: "Which element best represents competency-based evaluation?",
+        A: "Recall of definitions", B: "Memorization drill",
+        C: "Performance task with criteria", D: "Copying notes",
+        correct: "C"
+      });
+      makeQuestion({
+        text: "In CBA, criteria for success should be...",
+        A: "Vague", B: "Implicit", C: "Measurable & observable", D: "Optional",
+        correct: "C"
+      });
+      makeQuestion({
+        text: "Which activity fits the Presentation stage?",
+        A: "Think–pair–share hook", B: "Modeling worked examples",
+        C: "Exit ticket", D: "Administrative roll call",
+        correct: "B"
+      });
+    }
+    defaultQuestions();
+
+    document.getElementById('btnAddQ').addEventListener('click', () => {
+      makeQuestion();
+    });
+
+    document.getElementById('btnGrade').addEventListener('click', () => {
+      let score = 0, total = 0;
+      const qEls = quizBuilder.querySelectorAll('[data-qid]');
+      qEls.forEach((qEl, i) => {
+        total++;
+        const correct = qEl.querySelector('.q-correct').value;
+        // Simple UI for answering: choose via radio set per question in preview,
+        // here we treat "grading" as presence of correct key only (authoring check).
+        // For interactive grading, use the preview radios after generation.
+        if (correct) score++; // author sanity check
+      });
+      quizScore.textContent = total ? `Draft built: ${total} question(s) ready.` : '';
+    });
+
+    // Build printable plan content
+    function generatePlan() {
+      const meta = {
+        teacher: document.getElementById('teacherName').value.trim(),
+        school: document.getElementById('schoolName').value.trim(),
+        subject: document.getElementById('subject').value.trim(),
+        className: document.getElementById('className').value.trim(),
+        duration: document.getElementById('duration').value.trim(),
+        date: document.getElementById('date').value,
+        module: document.getElementById('moduleName').value.trim(),
+        topic: document.getElementById('topicName').value.trim(),
+      };
+
+      // Update header pills
+      document.getElementById('subjectPill').textContent = meta.subject || "Subject";
+      document.getElementById('classPill').textContent = meta.className || "Class";
+      document.getElementById('datePill').textContent = meta.date || "Date";
+      document.getElementById('durationPill').textContent = meta.duration ? (meta.duration + " min") : "Duration";
+
+      const subtitle = `${esc(meta.school||"")} • ${esc(meta.teacher||"")} • Module: ${esc(meta.module||"")} • Topic: ${esc(meta.topic||"")}`;
+      document.getElementById('subtitleInfo').textContent = subtitle.replace(/\s•\s+/g, ' • ').trim();
+
+      // Meta details
+      const planMeta = document.getElementById('planMeta');
+      planMeta.innerHTML = `
+        <ul class="inline-list">
+          <li><strong>Teacher:</strong> ${esc(meta.teacher)}</li>
+          <li><strong>School:</strong> ${esc(meta.school)}</li>
+          <li><strong>Subject:</strong> ${esc(meta.subject)}</li>
+          <li><strong>Class:</strong> ${esc(meta.className)}</li>
+          <li><strong>Date:</strong> ${esc(meta.date)}</li>
+          <li><strong>Duration:</strong> ${esc(meta.duration)} min</li>
+          <li><strong>Module:</strong> ${esc(meta.module)}</li>
+          <li><strong>Topic:</strong> ${esc(meta.topic)}</li>
+        </ul>
+      `;
+
+      // Table mapping helper
+      const mapFields = [
+        ['introContent','tIntroContent'],
+        ['introObjective','tIntroObjective'],
+        ['introTeacher','tIntroTeacher'],
+        ['introStudent','tIntroStudent'],
+        ['introMaterial','tIntroMaterial'],
+        ['introEval','tIntroEval'],
+        ['introTime','tIntroTime'],
+        ['presContent','tPresContent'],
+        ['presObjective','tPresObjective'],
+        ['presTeacher','tPresTeacher'],
+        ['presStudent','tPresStudent'],
+        ['presMaterial','tPresMaterial'],
+        ['presEval','tPresEval'],
+        ['presTime','tPresTime'],
+        ['concContent','tConcContent'],
+        ['concObjective','tConcObjective'],
+        ['concTeacher','tConcTeacher'],
+        ['concStudent','tConcStudent'],
+        ['concMaterial','tConcMaterial'],
+        ['concEval','tConcEval'],
+        ['concTime','tConcTime'],
+      ];
+      mapFields.forEach(([src, dst]) => {
+        const val = document.getElementById(src).value;
+        document.getElementById(dst).innerHTML = esc(val).replace(/\n/g,'<br/>');
+      });
+
+      // Build printable exercises summary
+      const exList = document.getElementById('printExercises');
+      exList.innerHTML = '';
+      const ex1 = document.querySelector('[data-ex="1"] textarea').value;
+      const ex2 = document.querySelector('[data-ex="2"] textarea').value;
+      exList.innerHTML += `<li><strong>Exercise 1 – Prior knowledge:</strong> ${esc(ex1)}</li>`;
+      exList.innerHTML += `<li><strong>Exercise 2 – Performance task:</strong> ${esc(ex2)}</li>`;
+      exList.innerHTML += `<li><strong>Exercise 3 – MCQ:</strong> Includes one-item quick check with immediate feedback.</li>`;
+
+      // Build printable quiz with interactive radios
+      const printQuiz = document.getElementById('printQuiz');
+      printQuiz.innerHTML = '';
+      const qEls = quizBuilder.querySelectorAll('[data-qid]');
+      qEls.forEach((qEl, i) => {
+        const qText = qEl.querySelector('.q-text').value.trim() || `Question ${i+1}`;
+        const opts = Array.from(qEl.querySelectorAll('.q-opt')).map(input => ({
+          letter: input.dataset.letter, text: input.value.trim()
+        }));
+        const correct = qEl.querySelector('.q-correct').value;
+        const li = document.createElement('li');
+        const qName = `quizQ${i+1}`;
+        const optionsHtml = opts.map(o => `
+          <div><label><input type="radio" name="${qName}" value="${o.letter}"> ${esc(o.letter)}. ${esc(o.text || ("Option " + o.letter))}</label></div>
+        `).join('');
+        li.innerHTML = `
+          <div><strong>${esc(qText)}</strong></div>
+          ${optionsHtml}
+          <div class="small muted">Correct answer: <span data-correct="${esc(correct)}">${esc(correct)}</span></div>
+        `;
+        printQuiz.appendChild(li);
+      });
+      if (qEls.length < 4) {
+        // Ensure minimum of 4 questions by duplicating defaults
+        const needed = 4 - qEls.length;
+        for (let k = 0; k < needed; k++) {
+          const li = document.createElement('li');
+          const idx = qEls.length + k + 1;
+          li.innerHTML = `
+            <div><strong>Sample question ${idx}</strong></div>
+            <div><label><input type="radio" name="quizQ${idx}" value="A"> A. Sample A</label></div>
+            <div><label><input type="radio" name="quizQ${idx}" value="B"> B. Sample B</label></div>
+            <div><label><input type="radio" name="quizQ${idx}" value="C"> C. Sample C</label></div>
+            <div><label><input type="radio" name="quizQ${idx}" value="D"> D. Sample D</label></div>
+            <div class="small muted">Correct answer: <span data-correct="A">A</span></div>
+          `;
+          printQuiz.appendChild(li);
+        }
+      }
+
+      // Structural question
+      const structPrompt = document.getElementById('structPrompt').value.trim()
+        || "Explain in 2–3 sentences how you would apply today’s concept to a real-life situation.";
+      const structKeys = document.getElementById('structKeys').value.trim();
+      const printStruct = document.getElementById('printStruct');
+      printStruct.innerHTML = `
+        <div><strong>Prompt:</strong> ${esc(structPrompt)}</div>
+        <div class="small muted">Suggested keywords: ${esc(structKeys || "application, steps, justification")}</div>
+        <div class="soft" style="margin-top:6px; min-height:60px;">Learner response: _________________________________</div>
+      `;
+    }
+
+    // Structural quick keyword checker
+    document.getElementById('btnCheckStruct').addEventListener('click', () => {
+      const keys = (document.getElementById('structKeys').value || "").split(',')
+        .map(s => s.trim().toLowerCase()).filter(Boolean);
+      const ans = (document.getElementById('structAnswer').value || "").toLowerCase();
+      if (!keys.length) {
+        document.getElementById('structFeedback').textContent = "Add some keywords to enable quick feedback.";
+        document.getElementById('structFeedback').className = "small error";
+        return;
+      }
+      const hits = keys.filter(k => ans.includes(k)).length;
+      const pct = Math.round((hits / keys.length) * 100);
+      document.getElementById('structFeedback').innerHTML = `Keyword match: <strong>${hits}/${keys.length}</strong> (${pct}%).`;
+      document.getElementById('structFeedback').className = "small ok";
+    });
+
+    // Printing and downloads
+    function printPlan() {
+      generatePlan();
+      window.print();
+    }
+    function downloadAs(type) {
+      generatePlan();
+      const content = `
+<!DOCTYPE html>
+<html><head><meta charset="UTF-8"><title>CBA Lesson Plan</title>
+<style>
+  body { font-family: Arial, sans-serif; color:#111; }
+  .title { font-size:20px; font-weight:700; }
+  .subtitle { color:#555; margin-bottom:8px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border:1px solid #ccc; padding:6px 8px; vertical-align: top; }
+  th { background:#f3f3f3; }
+  .section { margin-top:14px; font-weight:700; }
+  .small { color:#555; font-size: 12px; }
+</style>
+</head><body>
+<div class="title">${esc(document.title)}</div>
+<div class="subtitle">${esc(document.getElementById('subtitleInfo').textContent)}</div>
+${document.getElementById('planMeta').outerHTML}
+<div class="section">Lesson plan table</div>
+${document.getElementById('planTable').outerHTML}
+<div class="section">Interactive CBA exercises</div>
+${document.getElementById('printExercises').outerHTML}
+<div class="section">Quiz</div>
+${document.getElementById('printQuiz').outerHTML}
+<div class="section">Structural question</div>
+${document.getElementById('printStruct').outerHTML}
+</body></html>`;
+      let mime = "text/html", ext = "html";
+      if (type === "doc") { mime = "application/msword"; ext = "doc"; }
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `CBA_Lesson_Plan.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // Hook up buttons
+    const btnGenerate = document.getElementById('btnGenerate');
+    const btnGenerateBottom = document.getElementById('btnGenerateBottom');
+    const btnPrint = document.getElementById('btnPrint');
+    const btnPrintBottom = document.getElementById('btnPrintBottom');
+    const btnDownloadDoc = document.getElementById('btnDownloadDoc');
+    const btnDownloadDocBottom = document.getElementById('btnDownloadDocBottom');
+    const btnDownloadHtml = document.getElementById('btnDownloadHtml');
+    const btnDownloadHtmlBottom = document.getElementById('btnDownloadHtmlBottom');
+
+    btnGenerate.addEventListener('click', generatePlan);
+    btnGenerateBottom.addEventListener('click', generatePlan);
+    btnPrint.addEventListener('click', printPlan);
+    btnPrintBottom.addEventListener('click', printPlan);
+    btnDownloadDoc.addEventListener('click', () => downloadAs('doc'));
+    btnDownloadDocBottom.addEventListener('click', () => downloadAs('doc'));
+    btnDownloadHtml.addEventListener('click', () => downloadAs('html'));
+    btnDownloadHtmlBottom.addEventListener('click', () => downloadAs('html'));
+ 
